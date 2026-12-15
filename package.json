@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-ui-edit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Syntax-highlighted diffs with inline word changes for Pi’s edit tool",
   "keywords": [
     "diff",
@@ -19,6 +19,7 @@
   "files": [
     "app",
     "index.ts",
+    "CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
