@@ -1,0 +1,27 @@
+[pi-cmd-btw](https://github.com/k03mad/pi-cmd-btw) · [pi-cmd-context](https://github.com/k03mad/pi-cmd-context) · [pi-tool-todo](https://github.com/k03mad/pi-tool-todo) · **`pi-ui-edit`**
+
+# Pi UI Edit
+
+See exactly which words changed in [Pi](https://pi.dev)’s `edit` results, with syntax highlighting and line numbers right in the conversation.
+
+![After: Pi UI Edit highlights the changed retry delays and the new delay variable in retry.ts](./after.png)
+
+<details>
+<summary>Before — the same edit in Pi without the extension</summary>
+
+![Before: Pi’s default line diff for retry.ts](./before.png)
+
+</details>
+
+## Install
+
+```bash
+pi install npm:@k03mad/pi-ui-edit
+```
+
+## Features
+
+- Spot small changes within a line without comparing the entire old and new lines by eye.
+- Follow additions and deletions with numbered rows, `+` and `−` markers, and dimmed context.
+- Read long lines without scrolling sideways. Wrapped code stays aligned with its first line.
+- Use your current Pi theme. The extension changes only how `edit` looks, not how it modifies files.
