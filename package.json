@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-ui-edit",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Syntax-highlighted diffs with inline word changes for Pi’s edit tool",
   "keywords": [
     "diff",
@@ -54,6 +54,6 @@
     "extensions": [
       "./index.ts"
     ],
-    "image": "https://raw.githubusercontent.com/k03mad/pi-ui-edit/master/after.png"
+    "image": "https://raw.githubusercontent.com/k03mad/pi-ui-edit/master/after.svg"
   }
 }

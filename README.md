@@ -11,12 +11,12 @@
 
 See exactly which words changed in [Pi](https://pi.dev)’s `edit` results, with syntax highlighting and line numbers right in the conversation.
 
-![After: Pi UI Edit highlights the changed retry delays and the new delay variable in retry.ts](./after.png)
+![After: Pi UI Edit highlights the changed retry delays and the new delay variable in retry.ts](./after.svg)
 
 <details>
 <summary>Before — the same edit in Pi without the extension</summary>
 
-![Before: Pi’s default line diff for retry.ts](./before.png)
+![Before: Pi’s default line diff for retry.ts](./before.svg)
 
 </details>
 
