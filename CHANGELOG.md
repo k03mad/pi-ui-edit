@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.4]
+
+### Fixed
+
+- Clipped paths and error messages no longer leave a gap in the background at the right edge of the card.
+
 ## [0.1.3]
 
 ### Changed

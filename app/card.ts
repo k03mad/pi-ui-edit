@@ -65,7 +65,8 @@ export default (edit: Edit, width: number): string[] => {
   const margin = outer(' ');
 
   const cardRow = (content: string, bg?: 'toolSuccessBg' | 'toolErrorBg'): string => {
-    const row = truncateToWidth(content, inner, '', true);
+    // A full reset after clipping would also clear the background under the padding.
+    const row = truncateToWidth(content, inner, '', true).replaceAll('\u001B[0m', '\u001B[22;39m');
     const text = bg ? `${margin}${theme.bg(bg, row)}${margin}` : outer(` ${row} `);
     return truncateToWidth(text, width, '');
   };
