@@ -17,9 +17,7 @@ export interface Line {
 }
 
 export const plain = (text: string): string =>
-  stripTerminalSequences(text).replaceAll(/\p{Cc}/gu, char =>
-    char === '\n' || char === '\t' ? char : '',
-  );
+  stripTerminalSequences(text).replaceAll(/[\p{Cc}--[\n\t]]/gv, '');
 
 const tokenize = (lines: Line[]): string[] => {
   const text = lines.map(line => line.content).join('\n');

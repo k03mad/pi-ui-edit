@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3]
+
+### Changed
+
+- Removed redundant clipping and padding when rendering diff lines.
+- Simplified line numbering and control character filtering.
+
 ## [0.1.2]
 
 ### Changed

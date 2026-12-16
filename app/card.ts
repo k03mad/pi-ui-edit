@@ -62,8 +62,13 @@ export default (edit: Edit, width: number): string[] => {
   const style = cardStyle(theme, isError);
   const outer = (text: string): string => theme.style(text, style);
 
-  const cardRow = (content: string): string =>
-    truncateToWidth(outer(` ${truncateToWidth(content, inner, '', true)} `), width, '');
+  const margin = outer(' ');
+
+  const cardRow = (content: string, bg?: 'toolSuccessBg' | 'toolErrorBg'): string => {
+    const row = truncateToWidth(content, inner, '', true);
+    const text = bg ? `${margin}${theme.bg(bg, row)}${margin}` : outer(` ${row} `);
+    return truncateToWidth(text, width, '');
+  };
 
   const label = plain(displayPath(cwd, file)).replaceAll(/[\n\t]/gu, ' ');
   const title = theme.fg('toolTitle', theme.bold('edit'));
@@ -91,7 +96,6 @@ export default (edit: Edit, width: number): string[] => {
   const language = getLanguageFromPath(file);
   const border = cardRow(theme.fg('dim', '╌'.repeat(inner)));
   const divider = theme.fg('dim', '│');
-  const margin = outer(' ');
   output.push(border);
 
   for (const line of lines) {
@@ -101,7 +105,7 @@ export default (edit: Edit, width: number): string[] => {
     }
 
     const {sign, fg, bg} = styles[line.type];
-    const number = line.type === 'del' ? line.oldLine : line.newLine;
+    const number = line.newLine ?? line.oldLine;
     const stripe = bg ? theme.fg(fg, '▌') : ' ';
     const lineNumber = theme.fg(fg, String(number).padStart(digits));
     const prefix = `${stripe} ${lineNumber} ${theme.fg(fg, sign)} ${divider} `;
@@ -111,13 +115,7 @@ export default (edit: Edit, width: number): string[] => {
     for (const [index, code] of wrapped.entries()) {
       // Restore the line background before padding a wrapped, highlighted span.
       const content = `${index === 0 ? prefix : continuation}${code}${bg ? theme.getBgAnsi(bg) : ''}`;
-      const row = truncateToWidth(content, inner, '', true);
-
-      if (bg) {
-        output.push(truncateToWidth(`${margin}${theme.bg(bg, row)}${margin}`, width, ''));
-      } else {
-        output.push(cardRow(row));
-      }
+      output.push(cardRow(content, bg));
     }
   }
 
