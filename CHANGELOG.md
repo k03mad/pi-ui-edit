@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.7]
+
+### Fixed
+
+- File paths in edit headers are clickable again in terminals that support hyperlinks.
+
 ## [0.1.6]
 
 ### Changed

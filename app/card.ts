@@ -1,8 +1,16 @@
 import {homedir} from 'node:os';
 import path from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 import {getLanguageFromPath, type Theme, type ThemeStyle} from '@earendil-works/pi-coding-agent';
-import {mixColors, rgbColor, truncateToWidth, visibleWidth} from '@earendil-works/pi-tui';
+import {
+  getCapabilities,
+  hyperlink,
+  mixColors,
+  rgbColor,
+  truncateToWidth,
+  visibleWidth,
+} from '@earendil-works/pi-tui';
 
 import renderCode from './code.ts';
 import {type Line, plain} from './patch.ts';
@@ -32,6 +40,28 @@ const displayPath = (cwd: string, file: string): string => {
   }
 
   return file;
+};
+
+const renderPath = (cwd: string, file: string): string => {
+  const label = plain(displayPath(cwd, file)).replaceAll(/[\n\t]/gu, ' ');
+
+  if (!label || !getCapabilities().hyperlinks) {
+    return label;
+  }
+
+  const target = file.replace(/^@/u, '');
+  const home = target === '~' || target.startsWith('~/') || target.startsWith(`~${path.sep}`);
+
+  try {
+    const absolute = target.startsWith('file://')
+      ? fileURLToPath(target)
+      : path.resolve(cwd, home ? path.join(homedir(), target.slice(2)) : target);
+
+    return hyperlink(label, pathToFileURL(absolute).href);
+  } catch {
+    // a file URL may be incomplete while arguments are streaming
+    return label;
+  }
 };
 
 const cardStyle = (theme: Theme, isError: boolean): ThemeStyle => {
@@ -71,7 +101,7 @@ export default (edit: Edit, width: number): string[] => {
     return truncateToWidth(text, width, '');
   };
 
-  const label = plain(displayPath(cwd, file)).replaceAll(/[\n\t]/gu, ' ');
+  const label = renderPath(cwd, file);
   const title = theme.fg('toolTitle', theme.bold('edit'));
   const header = label ? `${title} ${theme.fg('accent', label)}` : title;
   const output = [cardRow(''), cardRow(header), cardRow('')];
