@@ -1,6 +1,6 @@
-const shot = {cols: 90, rows: 27, marker: 'Updated'};
+const marker = 'edit retry.ts';
 
 export default [
-  {...shot, name: 'before', skipExtension: true},
-  {...shot, name: 'after'},
+  {marker, name: 'before', skipExtension: true},
+  {marker, name: 'after'},
 ];
