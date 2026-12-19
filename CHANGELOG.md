@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.10]
+
+### Changed
+
+- Updated the README menu and package link. Both Before and After screenshots are now visible without expanding a section.
+
 ## [0.1.9]
 
 ### Changed
