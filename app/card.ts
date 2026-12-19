@@ -12,14 +12,8 @@ import {
   visibleWidth,
 } from '@earendil-works/pi-tui';
 
-import renderCode from './code.ts';
+import renderCode, {styles} from './code.ts';
 import {type Line, plain} from './patch.ts';
-
-const styles = {
-  add: {sign: '+', fg: 'toolDiffAdded', bg: 'toolSuccessBg'},
-  del: {sign: '-', fg: 'toolDiffRemoved', bg: 'toolErrorBg'},
-  context: {sign: ' ', fg: 'toolDiffContext', bg: undefined},
-} as const;
 
 const displayPath = (cwd: string, file: string): string => {
   if (!file) {

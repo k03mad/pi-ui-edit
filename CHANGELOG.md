@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9]
+
+### Changed
+
+- Word highlighting now shares a 50 ms budget across the entire patch. Large edits still show every changed line when the budget runs out.
+- Edit cards now read the file name from Pi’s `path` argument only.
+
 ## [0.1.8]
 
 ### Changed

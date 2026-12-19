@@ -60,8 +60,8 @@ const renderer: ToolRenderers = {
   renderShell: 'self',
   renderCall(args, theme, context) {
     const state: State = context.state;
-    const input = args as Partial<EditToolInput> & {file_path?: string};
-    const file = String(input?.path ?? input?.file_path ?? '');
+    const input = args as Partial<EditToolInput>;
+    const file = String(input?.path ?? '');
     const {cwd, isError} = context;
 
     if (state.editCard) {

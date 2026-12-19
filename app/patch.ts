@@ -52,16 +52,20 @@ const assignParts = (
   }
 };
 
-const highlightBlock = (removed: Line[], added: Line[]): void => {
-  if (removed.length === 0 || added.length === 0) {
+const highlightBlock = (removed: Line[], added: Line[], deadline: number): void => {
+  if (removed.length === 0 || added.length === 0 || performance.now() >= deadline) {
     return;
   }
 
-  // Large rewrites keep the line diff when the word comparison hits its budget.
-  const changes = diffArrays(tokenize(removed), tokenize(added), {
-    timeout: 50,
-    maxEditLength: 2000,
-  });
+  const before = tokenize(removed);
+  const after = tokenize(added);
+  const timeout = deadline - performance.now();
+
+  if (timeout <= 0) {
+    return;
+  }
+
+  const changes = diffArrays(before, after, {timeout, maxEditLength: 2000});
 
   if (changes) {
     assignParts(removed, changes, 'added');
@@ -72,6 +76,9 @@ const highlightBlock = (removed: Line[], added: Line[]): void => {
 export const parse = (patch: string): Line[] => {
   const lines: Line[] = [];
   const hunks = parsePatch(patch.replaceAll(/\r$/gmu, '')).flatMap(file => file.hunks);
+
+  // share one word highlighting budget across all hunks, keeping the line diff intact
+  const deadline = performance.now() + 50;
 
   for (const hunk of hunks) {
     if (lines.length > 0) {
@@ -101,14 +108,14 @@ export const parse = (patch: string): Line[] => {
         added.push(line);
         lines.push(line);
       } else {
-        highlightBlock(removed, added);
+        highlightBlock(removed, added, deadline);
         removed.length = 0;
         added.length = 0;
         lines.push({type: 'context', oldLine: oldLine++, newLine: newLine++, content});
       }
     }
 
-    highlightBlock(removed, added);
+    highlightBlock(removed, added, deadline);
   }
 
   return lines;

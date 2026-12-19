@@ -9,6 +9,12 @@ import {
 
 import type {Line} from './patch.ts';
 
+export const styles = {
+  add: {sign: '+', fg: 'toolDiffAdded', bg: 'toolSuccessBg'},
+  del: {sign: '-', fg: 'toolDiffRemoved', bg: 'toolErrorBg'},
+  context: {sign: ' ', fg: 'toolDiffContext', bg: undefined},
+} as const;
+
 const highlight = (code: string, language: string | undefined): string => {
   if (!language || !code) {
     return code || ' ';
@@ -32,8 +38,7 @@ const inlineChanges = (
     return styled;
   }
 
-  const background = line.type === 'add' ? 'toolSuccessBg' : 'toolErrorBg';
-  const foreground = line.type === 'add' ? 'toolDiffAdded' : 'toolDiffRemoved';
+  const {fg: foreground, bg: background} = line.type === 'add' ? styles.add : styles.del;
   const bg = mixColors(theme.colors[background], theme.colors[foreground], 0.3, 'srgb');
   let offset = 0;
   let column = 0;
