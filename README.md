@@ -9,13 +9,7 @@
 
 See exactly which words changed in [Pi](https://pi.dev)’s `edit` results, with syntax highlighting and line numbers right in the conversation.
 
-## After
-
-![Pi UI Edit highlights the changed retry delays and the new delay variable in retry.ts](https://raw.githubusercontent.com/k03mad/pi-ui-edit/master/after.svg)
-
-## Before
-
-![Pi’s default line diff for retry.ts](https://raw.githubusercontent.com/k03mad/pi-ui-edit/master/before.svg)
+![The same edit in retry.ts: Pi’s default output on the left and highlighted word changes on the right](https://raw.githubusercontent.com/k03mad/pi-ui-edit/master/screenshot.svg)
 
 ## Install
 
@@ -25,7 +19,6 @@ pi install npm:@k03mad/pi-ui-edit
 
 ## Features
 
-- Spot small changes within a line without comparing the entire old and new lines by eye.
 - Follow additions and deletions with numbered rows, `+` and `−` markers, and dimmed context.
 - Read long lines without scrolling sideways. Wrapped code stays aligned with its first line.
 - Use your current Pi theme. The extension changes only how `edit` looks, not how it modifies files.

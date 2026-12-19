@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.11]
+
+### Fixed
+
+- Word highlights stay within paired lines instead of matching fragments across line breaks. Nearby changes are easier to read, and edits to property names and numeric lists highlight smaller ranges.
+
+### Changed
+
+- The README and Pi package gallery show the same edit before and after enabling the extension, side by side.
+
 ## [0.1.10]
 
 ### Changed

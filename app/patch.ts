@@ -19,41 +19,37 @@ export interface Line {
 export const plain = (text: string): string =>
   stripTerminalSequences(text).replaceAll(/[\p{Cc}--[\n\t]]/gv, '');
 
-const tokenize = (lines: Line[]): string[] => {
-  const text = lines.map(line => line.content).join('\n');
+// separate code punctuation that word segmentation can join, keeping decimal numbers intact
+const tokenize = (line: Line): string[] =>
+  line.content
+    .split(/([,:;]|(?<!\d)\.|\.(?!\d))/u)
+    .flatMap(text => Array.from(segmenter.segment(text), part => part.segment));
 
-  return Array.from(segmenter.segment(text), part => part.segment);
-};
-
-const assignParts = (
-  lines: Line[],
-  changes: ArrayChange<string>[],
-  skip: 'added' | 'removed',
-): void => {
-  let index = 0;
+const partsFor = (changes: ArrayChange<string>[], skip: 'added' | 'removed'): Part[] => {
+  const parts: Part[] = [];
 
   for (const change of changes) {
     if (change[skip]) {
       continue;
     }
 
-    for (const [offset, text] of change.value.join('').split('\n').entries()) {
-      if (offset > 0) {
-        index++;
-      }
+    const text = change.value.join('');
+    const changed = change.added || change.removed;
+    const previous = parts.at(-1);
 
-      const line = lines[index];
-
-      if (text && line) {
-        line.parts ??= [];
-        line.parts.push({text, changed: change.added || change.removed});
-      }
+    // bridge single-character gaps without highlighting the unchanged suffix
+    if (previous?.changed && (changed || (text.length === 1 && change !== changes.at(-1)))) {
+      previous.text += text;
+    } else {
+      parts.push({text, changed});
     }
   }
+
+  return parts;
 };
 
-const highlightBlock = (removed: Line[], added: Line[], deadline: number): void => {
-  if (removed.length === 0 || added.length === 0 || performance.now() >= deadline) {
+const highlightPair = (removed: Line, added: Line, deadline: number): void => {
+  if (performance.now() >= deadline) {
     return;
   }
 
@@ -68,8 +64,8 @@ const highlightBlock = (removed: Line[], added: Line[], deadline: number): void 
   const changes = diffArrays(before, after, {timeout, maxEditLength: 2000});
 
   if (changes) {
-    assignParts(removed, changes, 'added');
-    assignParts(added, changes, 'removed');
+    removed.parts = partsFor(changes, 'added');
+    added.parts = partsFor(changes, 'removed');
   }
 };
 
@@ -88,7 +84,7 @@ export const parse = (patch: string): Line[] => {
     let oldLine = hunk.oldStart;
     let newLine = hunk.newStart;
     const removed: Line[] = [];
-    const added: Line[] = [];
+    let pair = 0;
 
     for (const raw of hunk.lines) {
       const marker = raw[0];
@@ -105,17 +101,19 @@ export const parse = (patch: string): Line[] => {
         lines.push(line);
       } else if (marker === '+') {
         const line: Line = {type: 'add', oldLine: null, newLine: newLine++, content};
-        added.push(line);
+        const original = removed[pair++];
+
+        if (original) {
+          highlightPair(original, line, deadline);
+        }
+
         lines.push(line);
       } else {
-        highlightBlock(removed, added, deadline);
         removed.length = 0;
-        added.length = 0;
+        pair = 0;
         lines.push({type: 'context', oldLine: oldLine++, newLine: newLine++, content});
       }
     }
-
-    highlightBlock(removed, added, deadline);
   }
 
   return lines;
