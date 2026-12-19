@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-ui-edit",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Syntax-highlighted diffs with inline word changes for Pi’s edit tool",
   "keywords": [
     "diff",
@@ -41,7 +41,7 @@
     "husky": "9.1.7",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
