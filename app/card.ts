@@ -1,16 +1,14 @@
+import {createRequire} from 'node:module';
 import {homedir} from 'node:os';
 import path from 'node:path';
-import {fileURLToPath, pathToFileURL} from 'node:url';
 
-import {getLanguageFromPath, type Theme, type ThemeStyle} from '@earendil-works/pi-coding-agent';
 import {
-  getCapabilities,
-  hyperlink,
-  mixColors,
-  rgbColor,
-  truncateToWidth,
-  visibleWidth,
-} from '@earendil-works/pi-tui';
+  getLanguageFromPath,
+  getPackageDir,
+  type Theme,
+  type ThemeStyle,
+} from '@earendil-works/pi-coding-agent';
+import {mixColors, rgbColor, truncateToWidth, visibleWidth} from '@earendil-works/pi-tui';
 
 import renderCode, {styles} from './code.ts';
 import {type Line, plain} from './patch.ts';
@@ -36,22 +34,25 @@ const displayPath = (cwd: string, file: string): string => {
   return file;
 };
 
+type LinkPath = (label: string, file: string, cwd: string) => string;
+
+// use the host's built-in tool links without probing the file system during render
+const linkPath = ((): LinkPath | undefined => {
+  try {
+    const load = createRequire(path.join(getPackageDir(), 'package.json'));
+    const utils: {linkPath?: LinkPath} = load('./dist/core/tools/render-utils.js');
+    return utils.linkPath;
+  } catch {
+    // bundled hosts may not expose internal modules
+    return undefined;
+  }
+})();
+
 const renderPath = (cwd: string, file: string): string => {
   const label = plain(displayPath(cwd, file)).replaceAll(/[\n\t]/gu, ' ');
 
-  if (!label || !getCapabilities().hyperlinks) {
-    return label;
-  }
-
-  const target = file.replace(/^@/u, '');
-  const home = target === '~' || target.startsWith('~/') || target.startsWith(`~${path.sep}`);
-
   try {
-    const absolute = target.startsWith('file://')
-      ? fileURLToPath(target)
-      : path.resolve(cwd, home ? path.join(homedir(), target.slice(2)) : target);
-
-    return hyperlink(label, pathToFileURL(absolute).href);
+    return label && linkPath ? linkPath(label, file, cwd) : label;
   } catch {
     // a file URL may be incomplete while arguments are streaming
     return label;

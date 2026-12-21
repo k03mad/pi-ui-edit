@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.12]
+
+### Fixed
+
+- Edit card links now open the correct file for paths starting with `@`, such as `@types/global.d.ts`, in Pi 1.11.0.
+
 ## [0.1.11]
 
 ### Fixed
