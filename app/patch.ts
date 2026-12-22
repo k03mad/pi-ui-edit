@@ -2,6 +2,7 @@ import {stripTerminalSequences} from '@earendil-works/pi-tui';
 import {type ArrayChange, diffArrays, parsePatch} from 'diff';
 
 const segmenter = new Intl.Segmenter('und', {granularity: 'word'});
+const maxInlineLength = 4096;
 
 interface Part {
   text: string;
@@ -9,7 +10,7 @@ interface Part {
 }
 
 export interface Line {
-  type: 'add' | 'del' | 'context' | 'separator';
+  type: 'add' | 'del' | 'context' | 'meta';
   oldLine: number | null;
   newLine: number | null;
   content: string;
@@ -49,7 +50,11 @@ const partsFor = (changes: ArrayChange<string>[], skip: 'added' | 'removed'): Pa
 };
 
 const highlightPair = (removed: Line, added: Line, deadline: number): void => {
-  if (performance.now() >= deadline) {
+  if (
+    removed.content.length > maxInlineLength ||
+    added.content.length > maxInlineLength ||
+    performance.now() >= deadline
+  ) {
     return;
   }
 
@@ -78,7 +83,7 @@ export const parse = (patch: string): Line[] => {
 
   for (const hunk of hunks) {
     if (lines.length > 0) {
-      lines.push({type: 'separator', oldLine: null, newLine: null, content: ''});
+      lines.push({type: 'meta', oldLine: null, newLine: null, content: '...'});
     }
 
     let oldLine = hunk.oldStart;
@@ -90,6 +95,7 @@ export const parse = (patch: string): Line[] => {
       const marker = raw[0];
 
       if (marker === '\\') {
+        lines.push({type: 'meta', oldLine: null, newLine: null, content: plain(raw)});
         continue;
       }
 

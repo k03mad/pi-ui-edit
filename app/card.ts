@@ -125,8 +125,8 @@ export default (edit: Edit, width: number): string[] => {
   output.push(border);
 
   for (const line of lines) {
-    if (line.type === 'separator') {
-      output.push(cardRow(theme.fg('dim', '...')));
+    if (line.type === 'meta') {
+      output.push(cardRow(theme.fg('dim', line.content)));
       continue;
     }
 

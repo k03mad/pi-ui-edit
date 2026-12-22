@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.13]
+
+### Fixed
+
+- Edit cards now show which side of a diff lacks a final newline.
+- Very long lines keep their line diff without slowing down word highlighting on subsequent lines.
+
 ## [0.1.12]
 
 ### Fixed
