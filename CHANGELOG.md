@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0]
+
+### Added
+
+- In fullscreen mode, select and copy code from edit diffs without line numbers, change markers or separators. Copying removes shared indentation while preserving nested indentation and blank lines.
+
 ## [0.1.13]
 
 ### Fixed

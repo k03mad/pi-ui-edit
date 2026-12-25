@@ -9,6 +9,7 @@ import {type Component, Container} from '@earendil-works/pi-tui';
 
 import renderCard, {type Edit} from './app/card.ts';
 import {parse, plain} from './app/patch.ts';
+import {installSelection} from './app/selection.ts';
 
 const empty = new Container();
 
@@ -97,4 +98,16 @@ const renderer: ToolRenderers = {
 
 export default (pi: ExtensionAPI): void => {
   pi.registerToolRenderer((name, next) => (name === 'edit' ? renderer : next()));
+
+  let restore: (() => void) | undefined;
+
+  pi.on('session_start', (_event, ctx) => {
+    restore?.();
+    restore = ctx.mode === 'tui' ? installSelection() : undefined;
+  });
+
+  pi.on('session_shutdown', () => {
+    restore?.();
+    restore = undefined;
+  });
 };

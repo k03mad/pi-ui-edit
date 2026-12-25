@@ -12,6 +12,7 @@ import {mixColors, rgbColor, truncateToWidth, visibleWidth} from '@earendil-work
 
 import renderCode, {styles} from './code.ts';
 import {type Line, plain} from './patch.ts';
+import {codeBoundary} from './selection.ts';
 
 const displayPath = (cwd: string, file: string): string => {
   if (!file) {
@@ -140,7 +141,8 @@ export default (edit: Edit, width: number): string[] => {
 
     for (const [index, code] of wrapped.entries()) {
       // Restore the line background before padding a wrapped, highlighted span.
-      const content = `${index === 0 ? prefix : continuation}${code}${bg ? theme.getBgAnsi(bg) : ''}`;
+      const gutter = index === 0 ? prefix : continuation;
+      const content = `${gutter}${codeBoundary}${code}${codeBoundary}${bg ? theme.getBgAnsi(bg) : ''}`;
       output.push(cardRow(content, bg));
     }
   }
