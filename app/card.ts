@@ -12,7 +12,9 @@ import {mixColors, rgbColor, truncateToWidth, visibleWidth} from '@earendil-work
 
 import renderCode, {styles} from './code.ts';
 import {type Line, plain} from './patch.ts';
-import {codeBoundary} from './selection.ts';
+
+// pi-ui-clean-copy reads one marker before labels and a pair around code
+const boundary = '\u001B[39;39m';
 
 const displayPath = (cwd: string, file: string): string => {
   if (!file) {
@@ -97,14 +99,15 @@ export default (edit: Edit, width: number): string[] => {
     return truncateToWidth(text, width, '');
   };
 
+  const labelRow = (text: string): string => cardRow(boundary + text);
   const label = renderPath(cwd, file);
   const title = theme.fg('toolTitle', theme.bold('edit'));
   const header = label ? `${title} ${theme.fg('accent', label)}` : title;
-  const output = [cardRow(''), cardRow(header), cardRow('')];
+  const output = [cardRow(''), labelRow(header), cardRow('')];
 
   if (error) {
     for (const line of error.split('\n')) {
-      output.push(cardRow(theme.fg('error', line)));
+      output.push(labelRow(theme.fg('error', line)));
     }
   }
 
@@ -121,13 +124,13 @@ export default (edit: Edit, width: number): string[] => {
   const padding = ' '.repeat(digits);
   const codeWidth = Math.max(1, inner - visibleWidth(`▌ ${padding}   │ `));
   const language = getLanguageFromPath(file);
-  const border = cardRow(theme.fg('dim', '╌'.repeat(inner)));
+  const border = labelRow(theme.fg('dim', '╌'.repeat(inner)));
   const divider = theme.fg('dim', '│');
   output.push(border);
 
   for (const line of lines) {
     if (line.type === 'meta') {
-      output.push(cardRow(theme.fg('dim', line.content)));
+      output.push(labelRow(theme.fg('dim', line.content)));
       continue;
     }
 
@@ -142,7 +145,7 @@ export default (edit: Edit, width: number): string[] => {
     for (const [index, code] of wrapped.entries()) {
       // Restore the line background before padding a wrapped, highlighted span.
       const gutter = index === 0 ? prefix : continuation;
-      const content = `${gutter}${codeBoundary}${code}${codeBoundary}${bg ? theme.getBgAnsi(bg) : ''}`;
+      const content = `${gutter}${boundary}${code}${boundary}${bg ? theme.getBgAnsi(bg) : ''}`;
       output.push(cardRow(content, bg));
     }
   }

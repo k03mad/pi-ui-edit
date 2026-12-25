@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0]
+
+### Changed
+
+- **Breaking:** This extension now only changes how edit diffs look. To keep copying code without line numbers, change markers or shared indentation, install or update `@k03mad/pi-ui-clean-copy` to 0.4.0 or later.
+
 ## [0.2.0]
 
 ### Added

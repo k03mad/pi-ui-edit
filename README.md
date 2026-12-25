@@ -20,6 +20,5 @@ pi install npm:@k03mad/pi-ui-edit
 ## Features
 
 - Follow additions and deletions with numbered rows, `+` and `−` markers, and dimmed context.
-- In fullscreen mode, drag across rows to copy just the code. Pi removes the shared indentation and keeps nested lines indented.
 - Read long lines without scrolling sideways. Wrapped code stays aligned with its first line.
 - Use your current Pi theme. The extension changes only how `edit` looks, not how it modifies files.
