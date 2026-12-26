@@ -44,6 +44,7 @@ test('keeps wrapped output readable when stripped ANSI text no longer matches th
   };
 
   const [row] = code(line, undefined, 20, {} as Theme);
+
   assert.ok(row);
   assert.equal(stripTerminalSequences(row.code), 'ab');
 

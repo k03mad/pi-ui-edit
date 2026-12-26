@@ -3,7 +3,7 @@ import {test} from 'node:test';
 
 import {parse, plain} from '../../app/lib/patch.ts';
 
-test('pairs adjacent changes while keeping hunk numbers, contextual lines and EOF markers', () => {
+test('pairs adjacent edits while preserving hunk metadata', () => {
   const lines = parse(
     '@@ -2,2 +2,3 @@\r\n keep\r\n-a.b = 3.14;\r\n+c.d = 3.14;\r\n+more\r\n@@ -12 +13 @@\n-old\n+new\n\\ No newline at end of file\n',
   );
@@ -25,12 +25,17 @@ test('pairs adjacent changes while keeping hunk numbers, contextual lines and EO
   assert.equal(lines[1]?.parts?.[0]?.text, 'a.b');
   assert.equal(lines[2]?.parts?.[0]?.text, 'c.d');
   assert.equal(lines[3]?.parts, undefined);
+});
+
+test('removes ANSI and NUL without stripping layout whitespace', () => {
   assert.equal(plain('\u001B[31mred\n\t\0'), 'red\n\t');
 });
 
 test('restarts pairing after a context line in the same hunk', t => {
   t.mock.method(performance, 'now', () => 0);
+
   const lines = parse('@@ -1,4 +1,3 @@\n-old A\n-orphan\n+new A\n keep\n-old B\n+new B\n');
+
   assert.equal(lines[1]?.content, 'orphan');
   assert.equal(lines[1]?.parts, undefined);
 
@@ -50,7 +55,7 @@ const checkPlainPair = (before: string, after: string): void => {
   ]);
 };
 
-test('preserves line changes without inline highlighting for oversized lines or exhausted time budgets', t => {
+test('avoids inline highlighting for oversized lines', () => {
   const long = 'x'.repeat(4097);
 
   for (const [a, b] of [
@@ -59,13 +64,14 @@ test('preserves line changes without inline highlighting for oversized lines or 
   ] as const) {
     checkPlainPair(a, b);
   }
+});
 
-  const clock = t.mock.method(performance, 'now', () => 100);
+for (const calls of [1, 2]) {
+  test(`stops inline highlighting when the budget expires after ${calls} checks`, t => {
+    const clock = t.mock.method(performance, 'now', () => 100);
 
-  for (const calls of [1, 2]) {
     let elapsed = 0;
     clock.mock.mockImplementation(() => (elapsed++ < calls ? 0 : 100));
-
     checkPlainPair('old', 'new');
-  }
-});
+  });
+}

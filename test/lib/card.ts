@@ -28,7 +28,9 @@ test('keeps the plain path and error message when the host does not expose link 
 
   const cwd = path.join(homedir(), 'work');
   const edit = {theme, cwd, lines: [], error: 'read only', isError: true};
+
   const rows = card({...edit, file: path.join(cwd, 'a.ts')}, 40);
+
   assert.match(rows.join(''), /edit ~\/work\/a\.ts.*read only/u);
   assert.match(card({...edit, file: homedir()}, 40).join(''), /edit ~ /u);
   assert.match(card({...edit, file: 'a.ts'}, 40).join(''), /edit a\.ts/u);
