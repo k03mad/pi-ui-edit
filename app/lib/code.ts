@@ -28,24 +28,21 @@ const highlight = (code: string, language: string | undefined): string => {
 };
 
 const inlineChanges = (
-  line: Line,
+  type: Line['type'],
+  parts: NonNullable<Line['parts']>,
   styled: string,
   theme: Theme,
   start: number,
   length: number,
 ): string => {
-  if (!line.parts) {
-    return styled;
-  }
-
-  const {fg: foreground, bg: background} = line.type === 'add' ? styles.add : styles.del;
+  const {fg: foreground, bg: background} = type === 'add' ? styles.add : styles.del;
   const bg = mixColors(theme.colors[background], theme.colors[foreground], 0.3, 'srgb');
   let offset = 0;
   let column = 0;
   let result = '';
 
   // Patch offsets are in JS string units; styled terminal slices use display columns.
-  for (const part of line.parts) {
+  for (const part of parts) {
     const text = part.text.replaceAll('\t', '  ');
     const fragment = text.slice(Math.max(0, start - offset), Math.max(0, start + length - offset));
     offset += text.length;
@@ -90,6 +87,6 @@ export default (
     }
 
     offset = start + fragment.length;
-    return inlineChanges(line, row, theme, start, fragment.length);
+    return inlineChanges(line.type, line.parts, row, theme, start, fragment.length);
   });
 };
