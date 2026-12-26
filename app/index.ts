@@ -7,8 +7,8 @@ import type {
 } from '@earendil-works/pi-coding-agent';
 import {type Component, Container} from '@earendil-works/pi-tui';
 
-import renderCard, {type Edit} from './app/card.ts';
-import {parse, plain} from './app/patch.ts';
+import renderCard, {type Edit} from './lib/card.ts';
+import {parse, plain} from './lib/patch.ts';
 
 const empty = new Container();
 
