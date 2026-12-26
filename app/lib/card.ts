@@ -25,18 +25,18 @@ const shortenHome = (file: string): string => {
 };
 
 interface PathUtils {
-  shortenPath?: (file: string) => string;
-  linkPath?: (label: string, file: string, cwd: string) => string;
+  shortenPath: (file: string) => string;
+  linkPath: (label: string, file: string, cwd: string) => string;
 }
 
 // match the built-in read tool without probing the file system during render
-const {shortenPath = shortenHome, linkPath} = ((): PathUtils => {
+const {shortenPath, linkPath} = ((): PathUtils => {
   try {
     const load = createRequire(path.join(getPackageDir(), 'package.json'));
     return load('./dist/core/tools/render-utils.js') as PathUtils;
   } catch {
     // bundled hosts may not expose internal modules
-    return {};
+    return {shortenPath: shortenHome, linkPath: label => label};
   }
 })();
 
@@ -44,7 +44,7 @@ const renderPath = (cwd: string, file: string): string => {
   const label = plain(shortenPath(file)).replaceAll(/[\n\t]/gu, ' ');
 
   try {
-    return label && linkPath ? linkPath(label, file, cwd) : label;
+    return label && linkPath(label, file, cwd);
   } catch {
     // a file URL may be incomplete while arguments are streaming
     return label;

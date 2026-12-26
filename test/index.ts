@@ -71,6 +71,10 @@ test('renders updates into one card, wraps code by terminal columns and retains 
   assert.match(render(), /edit ~\/git\/pi-ui-editor\/test\/index\.ts/u);
   assert.ok(card.render(60).join('').includes(pathToFileURL(file).href));
 
+  const literal = '@types/hello\u3000world.ts';
+  view.renderCall({path: literal}, theme, ctx);
+  const {href} = pathToFileURL(path.join(ctx.cwd, literal));
+  assert.ok(card.render(60).join('').includes(href));
   view.renderCall({path: 'code.ts'}, theme, ctx);
 
   const patch =
