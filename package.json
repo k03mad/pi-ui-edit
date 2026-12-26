@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-ui-edit",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Syntax-highlighted diffs with inline word changes for Pi’s edit tool",
   "keywords": [
     "diff",
@@ -26,6 +26,7 @@
   },
   "scripts": {
     "lint": "oxlint && oxfmt -c node_modules/@k03mad/oxlint-config/.oxfmtrc.json --check && tsc",
+    "test": "node --config-file --test",
     "prepare": "husky || true"
   },
   "dependencies": {

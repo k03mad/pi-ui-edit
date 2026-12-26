@@ -16,43 +16,32 @@ import {type Line, plain} from './patch.ts';
 // pi-ui-clean-copy reads one marker before labels and a pair around code
 const boundary = '\u001B[39;39m';
 
-const displayPath = (cwd: string, file: string): string => {
-  if (!file) {
-    return '';
-  }
-
-  const absolute = path.resolve(cwd, file);
-  const relative = path.relative(cwd, absolute);
-
-  if (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)) {
-    return relative || '.';
-  }
-
+const shortenHome = (file: string): string => {
   const home = homedir();
 
-  if (absolute === home || absolute.startsWith(`${home}${path.sep}`)) {
-    return `~${absolute.slice(home.length)}`;
-  }
-
-  return file;
+  return file === home || file.startsWith(`${home}${path.sep}`)
+    ? `~${file.slice(home.length)}`
+    : file;
 };
 
-type LinkPath = (label: string, file: string, cwd: string) => string;
+interface PathUtils {
+  shortenPath?: (file: string) => string;
+  linkPath?: (label: string, file: string, cwd: string) => string;
+}
 
-// use the host's built-in tool links without probing the file system during render
-const linkPath = ((): LinkPath | undefined => {
+// match the built-in read tool without probing the file system during render
+const {shortenPath = shortenHome, linkPath} = ((): PathUtils => {
   try {
     const load = createRequire(path.join(getPackageDir(), 'package.json'));
-    const utils: {linkPath?: LinkPath} = load('./dist/core/tools/render-utils.js');
-    return utils.linkPath;
+    return load('./dist/core/tools/render-utils.js') as PathUtils;
   } catch {
     // bundled hosts may not expose internal modules
-    return undefined;
+    return {};
   }
 })();
 
 const renderPath = (cwd: string, file: string): string => {
-  const label = plain(displayPath(cwd, file)).replaceAll(/[\n\t]/gu, ' ');
+  const label = plain(shortenPath(file)).replaceAll(/[\n\t]/gu, ' ');
 
   try {
     return label && linkPath ? linkPath(label, file, cwd) : label;

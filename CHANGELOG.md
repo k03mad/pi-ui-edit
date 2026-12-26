@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.1]
+
+### Fixed
+
+- Edit cards now display paths like `read`, shortening the home directory to `~` without dropping the working directory from absolute paths.
+
 ## [0.3.0]
 
 ### Changed
