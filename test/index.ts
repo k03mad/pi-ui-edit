@@ -85,9 +85,26 @@ test('renders updates into one card, wraps code by terminal columns and retains 
   assert.match(render(), /101 \+ │/u);
   assert.match(render(), /newer/u);
   assert.ok(card.render(26).every((line: string) => visibleWidth(line) <= 26));
-  assert.ok(card.render(60).join('').includes('\u001B[39;39m'));
+  const marker = '\u001B[39;39m';
+  assert.ok(card.render(60).join('').includes(marker));
   update();
   assert.doesNotMatch(render(), /newer/u);
+
+  view.renderCall({path: 'CHANGELOG.md'}, theme, ctx);
+  const first = 'Files marked `Created` in earlier summaries carry over to';
+  update({patch: `@@ -0,0 +1,2 @@\n+${first} \`Modified\`.\n+next\n`});
+  const rows: string[] = card.render(68).slice(4, 7);
+
+  assert.deepEqual(
+    rows.map(row => row.split(marker).length - 1),
+    [2, 4, 2],
+  );
+
+  assert.deepEqual(
+    rows.map(row => stripTerminalSequences(row).slice(10).trimEnd()),
+    [first, '`Modified`.', 'next'],
+  );
+
   ctx.isError = true;
   update({}, [{type: 'text', text: 'failed'}, {type: 'image'}]);
   assert.match(render(), /failed/u);

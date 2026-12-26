@@ -25,7 +25,9 @@ test('marks only changed words after tabs and wide characters', t => {
   const lines = parse('@@ -1 +1 @@\n-\t中 old end\n+\t中 new end\n');
 
   assert.deepEqual(
-    lines.map(line => stripTerminalSequences(code(line, undefined, 40, theme).join(''))),
+    lines.flatMap(line =>
+      code(line, undefined, 40, theme).map(row => stripTerminalSequences(row.code)),
+    ),
     ['  中 [old] end', '  中 [new] end'],
   );
 });
@@ -41,6 +43,23 @@ test('keeps wrapped output readable when stripped ANSI text no longer matches th
     parts: [{text: content, changed: true}],
   };
 
-  assert.equal(stripTerminalSequences(code(line, undefined, 20, {} as Theme).join('')), 'ab');
-  assert.deepEqual(code({...line, content: '\n'}, undefined, 10, {} as Theme), [' ', ' ']);
+  const [row] = code(line, undefined, 20, {} as Theme);
+  assert.ok(row);
+  assert.equal(stripTerminalSequences(row.code), 'ab');
+
+  assert.deepEqual(code({...line, content: '\n'}, undefined, 10, {} as Theme), [
+    {code: ' ', spaces: 0},
+    {code: ' ', spaces: 0},
+  ]);
+});
+
+test('counts skipped spaces between wrapped fragments but not within long words', () => {
+  const line: Line = {type: 'add', content: '中中   abcdefghi', oldLine: null, newLine: 1};
+
+  assert.deepEqual(code(line, undefined, 4, {} as Theme), [
+    {code: '中中', spaces: 0},
+    {code: 'abcd', spaces: 3},
+    {code: 'efgh', spaces: 0},
+    {code: 'i', spaces: 0},
+  ]);
 });

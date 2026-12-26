@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.2]
+
+### Fixed
+
+- With `@k03mad/pi-ui-clean-copy` 0.4.2 or later, copying a wrapped diff line now preserves spaces between words without adding line breaks.
+
 ## [0.3.1]
 
 ### Fixed

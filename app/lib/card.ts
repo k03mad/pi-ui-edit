@@ -131,10 +131,11 @@ export default (edit: Edit, width: number): string[] => {
     const continuation = `${stripe} ${padding}   ${divider} `;
     const wrapped = renderCode(line, language, codeWidth, theme);
 
-    for (const [index, code] of wrapped.entries()) {
-      // Restore the line background before padding a wrapped, highlighted span.
+    for (const [index, {code, spaces}] of wrapped.entries()) {
       const gutter = index === 0 ? prefix : continuation;
-      const content = `${gutter}${boundary}${code}${boundary}${bg ? theme.getBgAnsi(bg) : ''}`;
+      // a second opening marker means continuation, then one per omitted space
+      const opening = boundary.repeat(index === 0 ? 1 : 2 + spaces);
+      const content = `${gutter}${opening}${code}${boundary}${bg ? theme.getBgAnsi(bg) : ''}`;
       output.push(cardRow(content, bg));
     }
   }

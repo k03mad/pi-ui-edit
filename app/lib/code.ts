@@ -65,7 +65,7 @@ export default (
   language: string | undefined,
   width: number,
   theme: Theme,
-): string[] => {
+): {code: string; spaces: number}[] => {
   const text = line.content.replaceAll('\t', '  ');
   const code = highlight(text, language);
   const styled = line.type === 'context' ? `\u001B[2m${code}\u001B[22m` : code;
@@ -75,18 +75,25 @@ export default (
   let offset = 0;
 
   return wrapped.map(row => {
-    if (!line.parts || !row) {
-      return row || ' ';
+    if (!row || (!line.parts && wrapped.length === 1)) {
+      return {code: row || ' ', spaces: 0};
     }
 
     const fragment = stripTerminalSequences(row);
     const start = text.indexOf(fragment, offset);
 
     if (start === -1) {
-      return row;
+      return {code: row, spaces: 0};
     }
 
-    offset = start + fragment.length;
-    return inlineChanges(line.type, line.parts, row, theme, start, fragment.length);
+    // count spaces lost to both Pi's wrapping and clean-copy's trailing trim
+    const spaces = start - offset;
+    offset = start + fragment.trimEnd().length;
+
+    const rendered = line.parts
+      ? inlineChanges(line.type, line.parts, row, theme, start, fragment.length)
+      : row;
+
+    return {code: rendered, spaces};
   });
 };
