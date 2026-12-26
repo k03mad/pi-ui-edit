@@ -25,6 +25,7 @@ test('pairs adjacent edits while preserving hunk metadata', () => {
   assert.equal(lines[1]?.parts?.[0]?.text, 'a.b');
   assert.equal(lines[2]?.parts?.[0]?.text, 'c.d');
   assert.equal(lines[3]?.parts, undefined);
+  assert.equal(lines[4]?.content, '…');
 });
 
 test('removes ANSI and NUL without stripping layout whitespace', () => {

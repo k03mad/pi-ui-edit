@@ -83,7 +83,7 @@ export const parse = (patch: string): Line[] => {
 
   for (const hunk of hunks) {
     if (lines.length > 0) {
-      lines.push({type: 'meta', oldLine: null, newLine: null, content: '...'});
+      lines.push({type: 'meta', oldLine: null, newLine: null, content: '…'});
     }
 
     let oldLine = hunk.oldStart;

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.4]
+
+### Changed
+
+- A single dim ellipsis (`…`) now separates non-adjacent diff hunks.
+
 ## [0.3.3]
 
 ### Changed
