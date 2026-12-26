@@ -28,16 +28,36 @@ test('pairs adjacent changes while keeping hunk numbers, contextual lines and EO
   assert.equal(plain('\u001B[31mred\n\t\0'), 'red\n\t');
 });
 
+test('restarts pairing after a context line in the same hunk', t => {
+  t.mock.method(performance, 'now', () => 0);
+  const lines = parse('@@ -1,4 +1,3 @@\n-old A\n-orphan\n+new A\n keep\n-old B\n+new B\n');
+  assert.equal(lines[1]?.content, 'orphan');
+  assert.equal(lines[1]?.parts, undefined);
+
+  assert.deepEqual(
+    lines.slice(-2).map(line => line.parts),
+    ['old', 'new'].map(text => [
+      {text, changed: true},
+      {text: ' B', changed: false},
+    ]),
+  );
+});
+
+const checkPlainPair = (before: string, after: string): void => {
+  assert.deepEqual(parse(`@@ -1 +1 @@\n-${before}\n+${after}\n`), [
+    {type: 'del', oldLine: 1, newLine: null, content: before},
+    {type: 'add', oldLine: null, newLine: 1, content: after},
+  ]);
+};
+
 test('preserves line changes without inline highlighting for oversized lines or exhausted time budgets', t => {
   const long = 'x'.repeat(4097);
 
   for (const [a, b] of [
     [long, 'one'],
     ['one', long],
-  ]) {
-    const lines = parse(`@@ -1 +1 @@\n-${a}\n+${b}\n`);
-    assert.equal(lines.length, 2);
-    assert.equal(lines[0]?.parts, undefined);
+  ] as const) {
+    checkPlainPair(a, b);
   }
 
   const clock = t.mock.method(performance, 'now', () => 100);
@@ -46,7 +66,6 @@ test('preserves line changes without inline highlighting for oversized lines or 
     let elapsed = 0;
     clock.mock.mockImplementation(() => (elapsed++ < calls ? 0 : 100));
 
-    const lines = parse('@@ -1 +1 @@\n-old\n+new\n');
-    assert.equal(lines[0]?.parts, undefined);
+    checkPlainPair('old', 'new');
   }
 });
